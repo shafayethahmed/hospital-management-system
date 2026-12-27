@@ -1,0 +1,153 @@
+# Database Design Documentation
+
+**Project:** Hospital Appointment & Patient Management System  
+**Database Engine:** MySQL 8.4  
+**Backend:** Laravel  
+**Document Status:** Initial Design  
+**Version:** 1.0
+
+---
+
+## 1. Introduction
+
+This document describes the database architecture and schema design of the Hospital Appointment & Patient Management System.
+
+The database is designed to support hospital operations, including user authentication, patient management, doctor management, appointment scheduling, payments, and prescription records.
+
+The system uses MySQL as its relational database management system and Laravel Eloquent ORM for database interactions.
+
+## 2. Database Design Objectives
+
+The database design follows these principles:
+
+- **Data Integrity:** Maintain consistency through primary keys, foreign keys, and appropriate constraints.
+- **Normalization:** Reduce unnecessary data duplication.
+- **Security:** Protect sensitive information and prevent unauthorized access.
+- **Scalability:** Allow future expansion of system functionality.
+- **Maintainability:** Keep the schema structured and easy to understand.
+- **Performance:** Use appropriate indexes and optimize frequently executed queries.
+
+## 3. Database Overview
+
+The database will contain multiple related tables organized around the core modules of the application.
+
+| Module | Responsibility |
+|---|---|
+| User Management | Authentication and user accounts |
+| Patient Management | Patient-specific information |
+| Doctor Management | Doctor profiles and professional information |
+| Department Management | Hospital departments |
+| Appointment Management | Appointment scheduling and tracking |
+| Payment Management | Appointment payment records |
+| Prescription Management | Medical prescriptions |
+| Notification Management | System notifications |
+| Audit Management | Tracking important system activities |
+
+The complete table structure and relationships will be documented as the database design progresses.
+
+## 4. Users Table
+
+### 4.1 Purpose
+
+The `users` table serves as the central authentication table for all system users.
+
+Instead of maintaining separate authentication tables for different user types, the system uses a shared user table.
+
+Supported user roles:
+
+- `admin`
+- `doctor`
+- `patient`
+- `receptionist`
+
+Each user account will initially have one role.
+
+### 4.2 Proposed Schema
+
+| Column | Data Type | Constraints | Description |
+|---|---|---|---|
+| id | BIGINT UNSIGNED | PRIMARY KEY | Unique user identifier |
+| name | VARCHAR(255) | NOT NULL | Full name |
+| email | VARCHAR(255) | UNIQUE, NOT NULL | Login email address |
+| password | VARCHAR(255) | NOT NULL | Hashed password |
+| role | VARCHAR(30) | NOT NULL | User account role |
+| phone | VARCHAR(20) | NULL | Contact number |
+| is_active | BOOLEAN | DEFAULT TRUE | Account activation status |
+| email_verified_at | TIMESTAMP | NULL | Email verification timestamp |
+| remember_token | VARCHAR(100) | NULL | Remember-me token |
+| created_at | TIMESTAMP | NULL | Record creation timestamp |
+| updated_at | TIMESTAMP | NULL | Last update timestamp |
+
+### 4.3 Design Decisions
+
+**Shared Authentication**
+
+All user types authenticate through the same `users` table. This avoids maintaining separate authentication mechanisms.
+
+**Role Management**
+
+The `role` column identifies the user's primary role. Role values will be validated by the application.
+
+A separate role and permission management system may be introduced if the authorization requirements become more complex.
+
+**Profile Separation**
+
+Role-specific information will be maintained in separate profile tables.
+
+For example:
+- Patient-specific information will belong to the patient profile.
+- Doctor-specific information will belong to the doctor profile.
+
+**Password Security**
+
+Passwords must be stored using Laravel's secure password hashing mechanism. Plain-text passwords must never be stored.
+
+**Account Status**
+
+Inactive accounts must not be allowed to access protected application features.
+
+## 5. Data Integrity and Constraints
+
+The database will use the following mechanisms:
+
+- Primary keys to uniquely identify records.
+- Foreign keys to maintain relationships between tables.
+- Unique constraints to prevent duplicate values where required.
+- NOT NULL constraints for mandatory fields.
+- Appropriate indexes for frequently queried columns.
+- Transactions for operations that require atomic execution.
+
+## 6. Security Considerations
+
+The database design follows these security practices:
+
+- Never commit environment variables or database credentials to version control.
+- Never store plain-text passwords.
+- Do not store raw payment card information.
+- Restrict database access according to application requirements.
+- Validate user input before database operations.
+- Apply authorization checks to protected resources.
+- Avoid exposing sensitive patient information through public APIs.
+
+## 7. Implementation Strategy
+
+Database development will follow this sequence:
+
+1. Finalize the database schema.
+2. Document tables, columns, and relationships.
+3. Create Laravel migrations.
+4. Implement Eloquent models and relationships.
+5. Add seeders and development test data.
+6. Verify constraints and relationships.
+7. Write database-related tests.
+8. Update this documentation whenever the schema changes.
+
+## 8. Documentation Maintenance
+
+This document will evolve alongside the application.
+
+Any significant database schema modification must be reflected in this documentation to maintain consistency between the documented architecture and the actual implementation.
+
+---
+
+**Note:** This document describes the proposed database design. The schema is subject to revision during implementation and testing.
